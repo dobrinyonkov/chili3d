@@ -5,6 +5,7 @@ import { I18n } from "@chili3d/core";
 import OpenAI from "openai";
 import { chatGPTAccessToken, chatGPTApiBase } from "../chatgptAuth";
 import type { LLMConfig } from "../settings";
+import { openCodeHeaders, resolveBaseURL } from "./opencode";
 import {
     type ChatMessage,
     flattenSystem,
@@ -46,11 +47,14 @@ export class ResponsesProvider implements LLMProvider {
 
     constructor(config: LLMConfig) {
         this.plan = config.provider === "chatgpt";
+        const baseURL = this.plan
+            ? chatGPTApiBase()
+            : resolveBaseURL(config.baseURL, "https://api.openai.com/v1");
+        const headers = openCodeHeaders(baseURL);
         this.client = new OpenAI({
             apiKey: this.plan ? chatGPTAccessToken : config.apiKey,
-            baseURL: this.plan
-                ? chatGPTApiBase()
-                : (config.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
+            baseURL,
+            ...(headers ? { defaultHeaders: headers } : {}),
             dangerouslyAllowBrowser: true,
         });
     }

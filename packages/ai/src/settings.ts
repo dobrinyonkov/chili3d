@@ -71,6 +71,15 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
         defaultModel: DEFAULT_OPENAI_MODEL,
     },
     {
+        id: "opencode",
+        label: "OpenCode Go",
+        provider: "completions",
+        // Same-origin Pages Function proxy (functions/api/opencode); resolveBaseURL turns this
+        // into an absolute URL against the page's origin.
+        baseURL: "/api/opencode",
+        defaultModel: "deepseek-v4.1-flash",
+    },
+    {
         id: "responses",
         label: "Responses API",
         provider: "responses",
