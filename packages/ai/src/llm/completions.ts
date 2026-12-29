@@ -3,6 +3,7 @@
 
 import OpenAI from "openai";
 import type { LLMConfig } from "../settings";
+import { openCodeHeaders, resolveBaseURL } from "./opencode";
 import {
     type ChatMessage,
     flattenSystem,
@@ -23,9 +24,12 @@ export class CompletionsProvider implements LLMProvider {
     private readonly client: OpenAI;
 
     constructor(config: LLMConfig) {
+        const baseURL = resolveBaseURL(config.baseURL, "https://api.openai.com/v1");
+        const headers = openCodeHeaders(baseURL);
         this.client = new OpenAI({
             apiKey: config.apiKey,
-            baseURL: (config.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
+            baseURL,
+            ...(headers ? { defaultHeaders: headers } : {}),
             dangerouslyAllowBrowser: true,
         });
     }
